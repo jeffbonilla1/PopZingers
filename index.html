@@ -19,7 +19,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PopZingers: Irreverent Music Trivia</title>
-  <meta name="description" content="Free music trivia for people who remember when MTV played music. 50 wild true stories from rock and pop history. Think you can beat my score?">
+  <meta name="description" content="Free music trivia for people who remember when MTV played music. 15 wild true stories, about 5 minutes. Think you can beat my score?">
   <!-- Link preview (Facebook, LinkedIn, texts, X). og-image.png must sit next to this file. -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://popzingers.netlify.app/">
@@ -211,6 +211,10 @@
     .book-hook { color: #ffcc00; font-size: 20px; font-weight: bold; line-height: 1.35; margin-bottom: 14px; }
     .book-title { color: #fff; font-size: 17px; font-weight: bold; margin-bottom: 4px; }
     .book-blurb { color: #aaa; font-size: 14px; line-height: 1.6; }
+    .book-row { display: flex; gap: 16px; align-items: flex-start; }
+    .book-cover { width: 110px; height: auto; display: block; box-shadow: 4px 4px 0 #ff4455; border: 1px solid #333; }
+    .book-info { flex: 1; min-width: 0; }
+    @media (max-width: 380px) { .book-cover { width: 88px; } }
     .btn-book { display: inline-block; margin-top: 10px; background: #ffcc00; color: #0d0d0d; text-decoration: none; padding: 10px 18px; font-family: monospace; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; font-size: 13px; box-shadow: 3px 3px 0 #ff4455; }
 
     /* SIGNUP */
@@ -1186,8 +1190,13 @@
       const intro = `
         <div class="cta-label">${label}</div>
         <div class="book-hook">${hook}</div>
-        <div class="book-title">${book.title}</div>
-        <p class="book-blurb">${book.blurb}</p>`;
+        <div class="book-row">
+          ${book.img ? `<a href="${book.url || '#'}" target="_blank" rel="noopener" ${book.url ? 'onclick="bookClick()"' : ''}><img class="book-cover" src="${book.img}" alt="${book.title} book cover"></a>` : ''}
+          <div class="book-info">
+            <div class="book-title">${book.title}</div>
+            <p class="book-blurb">${book.blurb}</p>
+          </div>
+        </div>`;
 
       if (live) {
         return `
@@ -1225,7 +1234,7 @@
     // BOOK LINKS: paste the Amazon links here when the books go live.
     // While these are empty, the end screen shows a "coming soon" teaser instead of buy buttons.
     const BOOKS = [
-      { title: "Party Like a Rock Star", blurb: "A fill-in-the-blank party game for grown-ups. Your crew calls out the words, then you read the rock star disaster you just created. Perfect for game night, bar night and bachelorettes.", url: "" },
+      { title: "Party Like a Rock Star", blurb: "A fill-in-the-blank party game for grown-ups. Your crew calls out the words, then you read the rock star disaster you just created. Perfect for game night, bar night and bachelorettes.", url: "https://a.co/d/0hjzUcue", img: "book-cover.jpg" },
     ];
 
     function booksHTML() {
