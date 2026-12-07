@@ -177,6 +177,12 @@
     .cta-green { border-left-color: #00e5a0; }
     .btn-skip { display: block; margin: 16px auto 0; background: none; border: none; color: #aaa; font-family: monospace; font-size: 14px; text-decoration: underline; cursor: pointer; }
     .btn-skip:hover { color: #aaa; }
+    .btn-bonus { display: block; width: 100%; margin-top: 14px; background: transparent; color: #ffcc00; border: 2px solid #ffcc00; padding: 12px 16px; font-family: monospace; font-weight: 900; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
+    .btn-bonus:hover { background: #ffcc00; color: #0d0d0d; }
+    .tease { display: flex; gap: 14px; align-items: center; background: #140816; border: 1px solid #ff4455; padding: 12px 14px; margin: 0 auto 24px; text-align: left; }
+    .tease img { width: 54px; height: auto; flex: 0 0 auto; box-shadow: 3px 3px 0 #ff4455; }
+    .tease-text { color: #ddd; font-size: 14px; line-height: 1.5; }
+    .tease-text b { color: #ffcc00; }
     .btn-again-link { background: none; border: 2px solid #333; color: #aaa; padding: 10px 26px; font-family: monospace; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
     .btn-again-link:hover { border-color: #ffcc00; color: #fff; }
 
@@ -1085,7 +1091,7 @@
       const full = `${challengeMessage()} ${challengeURL()}`;
       const done = () => {
         const b = document.getElementById("copy-btn");
-        if (b) { b.textContent = "Copied! Now paste it to a friend"; } setTimeout(markShared, 1800);
+        if (b) { b.textContent = "Link copied! Paste it to a friend"; } setTimeout(markShared, 1800);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(full).then(done).catch(() => fallbackCopy(full, done));
@@ -1158,9 +1164,8 @@
           <div class="cta-box cta-green">
             <div class="cta-label" style="color:#00e5a0;">🎤 THINK YOUR FRIENDS CAN DO BETTER?</div>
             <p class="cta-text">Send your score to a friend and see if they can beat you. Bragging rights are on the line.</p>
-            <button class="btn-challenge" onclick="shareNative()">Challenge a Friend →</button>
-            <button class="btn-copy-link" id="copy-btn" onclick="copyChallenge()">or copy the challenge link</button>
-            <button class="btn-skip" onclick="skipShare()">No thanks, show me what's next →</button>
+            <button class="btn-challenge" id="copy-btn" onclick="shareNative()">Challenge a Friend →</button>
+            <button class="btn-bonus" onclick="skipShare()">Skip it. I want to be a rock star too →</button>
           </div>`;
       }
 
@@ -1505,6 +1510,7 @@
               <div class="fact-label">💡 DID YOU KNOW</div>
               <p class="fact-text">${q.funFact}</p>
             </div>
+            ${teaseHTML()}
             <button class="btn-next" onclick="nextQuestion()">${btnLabel}</button>
             ${state.currentQ < questions.length - 1 ? `<p class="save-note">Gotta go? Your progress is saved.</p>` : ''}
           </div>`;
@@ -1528,6 +1534,20 @@
             <button class="btn-again-link" onclick="playAgain()">Play again (new questions)</button>
           </div>`;
       }
+    }
+
+    // MID-GAME TEASE: after question 5, a non-clickable peek at the book to keep them playing
+    const TEASE_AFTER = 5;
+    let teaseTracked = false;
+    function teaseHTML() {
+      const book = BOOKS.find(b => b.url && b.img);
+      if (!book || state.currentQ !== TEASE_AFTER - 1 || questions.length <= TEASE_AFTER) return "";
+      if (!teaseTracked) { teaseTracked = true; track("book_tease_view", { score: state.score }); }
+      return `
+        <div class="tease">
+          <img src="${book.img}" alt="${book.title} book cover">
+          <div class="tease-text"><b>🎸 ${state.score >= 3 ? "You're rockin' it." : "Hang in there."}</b> Finish all ${questions.length} and there's a bonus waiting for you at the end.</div>
+        </div>`;
     }
 
     function handleImgError(idx) {
